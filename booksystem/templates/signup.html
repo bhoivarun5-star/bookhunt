@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto;">
+    <div class="card">
+        <h2 style="margin-bottom: 2rem; text-align: center;">Create Account</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: #f87171; font-size: 0.8rem; margin-top: 0.2rem;">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign Up</button>
+        </form>
+        <p style="margin-top: 1.5rem; text-align: center; color: var(--text-muted);">
+            Already have an account? <a href="/login/" style="color: var(--primary); text-decoration: none;">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

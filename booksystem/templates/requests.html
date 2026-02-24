@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .status-badge {
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    .status-accepted {
+        color: #4ade80;
+        background: rgba(74, 222, 128, 0.1);
+    }
+
+    .status-rejected {
+        color: #f87171;
+        background: rgba(248, 113, 113, 0.1);
+    }
+
+    .status-pending {
+        color: var(--primary);
+        background: rgba(99, 102, 241, 0.1);
+    }
+</style>
+
+<h1>Manage Requests</h1>
+
+<div style="margin-top: 2rem;">
+    <h2>Received Requests</h2>
+    <div style="margin-top: 1rem;">
+        {% for req in received_requests %}
+        <div class="card"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h3 style="margin-bottom: 0.5rem;">{{ req.book.title }}</h3>
+                <p style="color: var(--text-muted);">Buyer: {{ req.buyer.username }} | Price: ${{ req.book.price }}</p>
+            </div>
+            <div>
+                <a href="{% url 'approve_request' req.id %}" class="btn btn-primary">Approve & Sold</a>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-muted);">No pending requests received.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h2>Your Sent Requests</h2>
+    <div style="margin-top: 1rem;">
+        {% for req in sent_requests %}
+        <div class="card"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h3 style="margin-bottom: 0.5rem;">{{ req.book.title }}</h3>
+                <p style="color: var(--text-muted);">Status:
+                    <span
+                        class="status-badge {% if req.status == 'accepted' %}status-accepted{% elif req.status == 'rejected' %}status-rejected{% else %}status-pending{% endif %}">
+                        {{ req.status|capfirst }}
+                    </span>
+                </p>
+            </div>
+            <div style="color: var(--text-muted);">
+                ${{ req.book.price }}
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-muted);">You haven't sent any requests yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Discover Books Near You</h1>
+    <button onclick="getLocation()" class="btn btn-primary">Use My Current Location</button>
+</div>
+
+<div class="grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem;">
+    {% for book in books %}
+    <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+        <img src="{{ book.image.url }}" alt="{{ book.title }}" style="width: 100%; height: 250px; object-fit: cover;">
+        <div style="padding: 1.5rem; flex-grow: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                <h3 style="font-size: 1.25rem;">{{ book.title }}</h3>
+                <span
+                    style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 8px; font-weight: 700;">${{
+                    book.price }}</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">{{
+                book.description|truncatewords:20 }}</p>
+
+            <div
+                style="display: flex; align-items: center; color: var(--primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
+                <svg style="width: 16px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                {% if book.distance %}
+                {{ book.distance|floatformat:2 }} km away
+                {% else %}
+                Distance unknown
+                {% endif %}
+            </div>
+        </div>
+        <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--glass-border);">
+            {% if book.owner == user %}
+            <span style="color: var(--text-muted);">You own this book</span>
+            {% else %}
+            <a href="{% url 'send_request' book.id %}" class="btn btn-primary"
+                style="width: 100%; text-align: center;">Send Purchase Request</a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center;">
+        <p style="color: var(--text-muted);">No books available in your area yet. Be the first to upload one!</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function getLocation() {
+        if (navigator.geolocation) {
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0
+            };
+            navigator.geolocation.getCurrentPosition(showPosition, handleError, options);
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showPosition(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        window.location.href = `/?lat=${lat}&lng=${lng}`;
+    }
+
+    function handleError(error) {
+        let msg = "";
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                msg = "User denied the request for Geolocation. Please enable it in browser settings.";
+                break;
+            case error.POSITION_UNAVAILABLE:
+                msg = "Location information is unavailable. This can happen on some networks or if you are not using HTTPS.";
+                break;
+            case error.TIMEOUT:
+                msg = "The request to get user location timed out.";
+                break;
+            case error.UNKNOWN_ERROR:
+                msg = "An unknown error occurred.";
+                break;
+        }
+        alert("Geolocation Error: " + msg);
+    }
+</script>
+{% endblock %}
